@@ -1,0 +1,6 @@
+@HoloAgent.API_HostAddress = http://localhost:5155
+
+GET {{HoloAgent.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
