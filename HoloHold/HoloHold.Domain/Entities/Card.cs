@@ -7,10 +7,10 @@ namespace HoloHold.Domain.Entities
     {
         public int Id { get; set; }
 
-        // Base image URL from TCGdex, e.g. "https://assets.tcgdex.net/en/sv/sv03/125".
-        // Add "/low.png" for small images (search results) or "/high.png" for large ones (detail card).
+        // Id of the card in the TCGdex API, e.g. "sv03-125".
+        // The image is fetched from TCGdex with this id (see ITcgDexService).
         [Required]
-        public string ImageUrl { get; set; } = string.Empty;
+        public string ExternalCardId { get; set; } = string.Empty;
 
         [Required]
         public string Name { get; set; } = string.Empty;
