@@ -2568,8 +2568,8 @@ namespace HoloHold.Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<DateTime>("PickupDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("PickupDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("Remark")
                         .HasColumnType("nvarchar(max)");

@@ -14,7 +14,7 @@ namespace HoloHold.Domain.Entities
 
         public string? GuestName { get; set; }
 
-        public DateTime PickupDate { get; set; }
+        public DateOnly PickupDate { get; set; }
 
         // Generated code the customer shows in the shop, e.g. "HH-4K7P"
         [Required]

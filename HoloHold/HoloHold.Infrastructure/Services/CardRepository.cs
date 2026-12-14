@@ -26,6 +26,11 @@ namespace HoloHold.Infrastructure.Services
             return await _context.Cards.FirstOrDefaultAsync(c => c.Id == cardId);
         }
 
+        public async Task<IEnumerable<Card>> GetCardsByIdsAsync(IEnumerable<int> cardIds)
+        {
+            return await _context.Cards.Where(c => cardIds.Contains(c.Id)).ToListAsync();
+        }
+
         // Set name -> number of cards in stock in that set
         public async Task<Dictionary<string, int>> GetCardCountPerSetAsync()
         {

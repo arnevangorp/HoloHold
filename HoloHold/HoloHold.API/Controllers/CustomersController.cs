@@ -12,11 +12,16 @@ namespace HoloHold.API.Controllers
     public class CustomersController : ControllerBase
     {
         private readonly ICustomerRepository _customerRepository;
+        private readonly IReservationRepository _reservationRepository;
+        private readonly ITcgDexService _tcgDexService;
         private readonly IMapper _mapper;
 
-        public CustomersController(ICustomerRepository customerRepository, IMapper mapper)
+        public CustomersController(ICustomerRepository customerRepository, IReservationRepository reservationRepository,
+            ITcgDexService tcgDexService, IMapper mapper)
         {
             _customerRepository = customerRepository;
+            _reservationRepository = reservationRepository;
+            _tcgDexService = tcgDexService;
             _mapper = mapper;
         }
 
@@ -36,6 +41,32 @@ namespace HoloHold.API.Controllers
             }
 
             return Ok(_mapper.Map<CustomerDto>(customer));
+        }
+
+        [HttpGet("{customerId}/reservations")]
+        public async Task<ActionResult<IEnumerable<ReservationDto>>> GetReservations(int customerId)
+        {
+            var customer = await _customerRepository.GetCustomerAsync(customerId);
+
+            if (customer == null)
+            {
+                return NotFound();
+            }
+
+            var reservations = (await _reservationRepository.GetReservationsForCustomerAsync(customerId)).ToList();
+            var reservationsToReturn = _mapper.Map<List<ReservationDto>>(reservations);
+
+            // Small card images for every line, fetched at the same time
+            var lines = reservations.SelectMany(r => r.CardReservations).ToList();
+            var linesToReturn = reservationsToReturn.SelectMany(r => r.Lines).ToList();
+            var images = await Task.WhenAll(lines.Select(l => _tcgDexService.GetCardImageUrlAsync(l.Card.ExternalCardId, "low")));
+
+            for (int i = 0; i < linesToReturn.Count; i++)
+            {
+                linesToReturn[i].CardImageUrl = images[i];
+            }
+
+            return Ok(reservationsToReturn);
         }
 
         [HttpPost]

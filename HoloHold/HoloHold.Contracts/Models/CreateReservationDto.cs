@@ -11,7 +11,7 @@ namespace HoloHold.Contracts.Models
         public string? GuestName { get; set; }
 
         [Required]
-        public DateTime PickupDate { get; set; }
+        public DateOnly PickupDate { get; set; }
 
         public string? Remark { get; set; }
 

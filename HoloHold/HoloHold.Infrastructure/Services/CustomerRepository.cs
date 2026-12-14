@@ -13,6 +13,11 @@ namespace HoloHold.Infrastructure.Services
             _context = context;
         }
 
+        public async Task<Customer?> GetCustomerAsync(int customerId)
+        {
+            return await _context.Customers.FirstOrDefaultAsync(c => c.Id == customerId);
+        }
+
         public async Task<Customer?> GetCustomerByEmailAsync(string email)
         {
             return await _context.Customers.FirstOrDefaultAsync(c => c.Email == email.Trim());

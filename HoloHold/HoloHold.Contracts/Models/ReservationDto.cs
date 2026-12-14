@@ -11,7 +11,7 @@
         // Customer's full name, or the GuestName for a guest
         public string Name { get; set; }
 
-        public DateTime PickupDate { get; set; }
+        public DateOnly PickupDate { get; set; }
         public string PickupCode { get; set; }
         public string? Remark { get; set; }
         public decimal DiscountPercentage { get; set; }

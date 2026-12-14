@@ -1,15 +1,16 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace HoloHold.Contracts.Models
+﻿namespace HoloHold.Contracts.Models
 {
-    // Fields left empty (null) stay unchanged
+    // Only what you send is changed, everything else stays as it is.
     public class UpdateReservationDto
     {
-        public DateTime? PickupDate { get; set; }
+        public DateOnly? PickupDate { get; set; }
 
         public string? Remark { get; set; }
 
-        // When filled, replaces the cards/quantities of the reservation
+        // Only the cards you want to change. Cards not in this list stay in the reservation.
+        // - card not in the reservation yet -> added
+        // - card already in the reservation -> quantity becomes the new quantity
+        // - quantity 0                      -> card is removed
         public List<ReservationLineInputDto>? Lines { get; set; }
     }
 }
