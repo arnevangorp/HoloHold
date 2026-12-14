@@ -12,7 +12,7 @@ builder.Services.AddHttpClient<ITcgDexService, TcgDexService>(client =>
     client.BaseAddress = new Uri(builder.Configuration["TcgDexSettings:BaseURL"]);
 });
 
-// TODO: register repositories here once they exist
+builder.Services.AddScoped<ICardRepository, CardRepository>();
 
 builder.Services.AddDbContext<CardDbContext>(DbContextOptions =>
     DbContextOptions.UseSqlServer(

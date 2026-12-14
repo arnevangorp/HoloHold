@@ -14,7 +14,17 @@ namespace HoloHold.Infrastructure.Services
 
         public async Task<string?> GetCardImageUrlAsync(string externalCardId, string quality = "high")
         {
-            var response = await _httpClient.GetAsync($"cards/{Uri.EscapeDataString(externalCardId)}");
+            HttpResponseMessage response;
+            try
+            {
+                response = await _httpClient.GetAsync($"cards/{Uri.EscapeDataString(externalCardId)}");
+            }
+            catch (HttpRequestException)
+            {
+                // TCGdex unreachable: show the card without image instead of failing
+                return null;
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 return null;
