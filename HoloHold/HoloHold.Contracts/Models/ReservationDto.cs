@@ -4,17 +4,19 @@
     public class ReservationDto
     {
         public int Id { get; set; }
+
+        // null for a guest
         public int? CustomerId { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
-        public string Email { get; set; }
-        public string? PhoneNumber { get; set; }
+
+        // Customer's full name, or the GuestName for a guest
+        public string Name { get; set; }
+
         public DateTime PickupDate { get; set; }
         public string PickupCode { get; set; }
         public string? Remark { get; set; }
         public decimal DiscountPercentage { get; set; }
 
-        // Sum of the lines minus the discount, calculated in the service or mapping
+        // Sum of the lines minus the discount
         public decimal TotalPrice { get; set; }
 
         public DateTime CreatedAt { get; set; }

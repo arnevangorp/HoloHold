@@ -7,22 +7,12 @@ namespace HoloHold.Domain.Entities
     {
         public int Id { get; set; }
 
-        // Optional: null when the reservation is made as a guest
+        // Customer: CustomerId is filled (name, email, ... come from the account).
+        // Guest: CustomerId is null and only GuestName is stored.
         public int? CustomerId { get; set; }
         public Customer? Customer { get; set; }
 
-        // Contact details are always stored here (copied from Customer when known)
-        [Required]
-        public string FirstName { get; set; } = string.Empty;
-
-        [Required]
-        public string LastName { get; set; } = string.Empty;
-
-        [Required]
-        [EmailAddress]
-        public string Email { get; set; } = string.Empty;
-
-        public string? PhoneNumber { get; set; }
+        public string? GuestName { get; set; }
 
         public DateTime PickupDate { get; set; }
 

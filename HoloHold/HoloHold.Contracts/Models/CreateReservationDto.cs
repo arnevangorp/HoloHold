@@ -2,20 +2,13 @@
 
 namespace HoloHold.Contracts.Models
 {
-    // Used for both guests and customers.
-    // Customer: fill CustomerId, contact details are taken from the account and the discount is applied.
-    // Guest: leave CustomerId empty and fill FirstName, LastName and Email.
+    // Customer: fill CustomerId (the discount is applied for more than 1 card).
+    // Guest: leave CustomerId empty and fill GuestName.
     public class CreateReservationDto
     {
         public int? CustomerId { get; set; }
 
-        public string? FirstName { get; set; }
-        public string? LastName { get; set; }
-
-        [EmailAddress]
-        public string? Email { get; set; }
-
-        public string? PhoneNumber { get; set; }
+        public string? GuestName { get; set; }
 
         [Required]
         public DateTime PickupDate { get; set; }

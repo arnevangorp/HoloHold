@@ -13,6 +13,7 @@ builder.Services.AddHttpClient<ITcgDexService, TcgDexService>(client =>
 });
 
 builder.Services.AddScoped<ICardRepository, CardRepository>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 
 builder.Services.AddDbContext<CardDbContext>(DbContextOptions =>
     DbContextOptions.UseSqlServer(
