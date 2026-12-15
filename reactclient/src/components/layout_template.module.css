@@ -1,0 +1,92 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: rgba(22, 27, 48, 0.92);
+  border-bottom: 1px solid var(--hh-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(6px);
+}
+
+/* Pokémon stripe: red - yellow - blue */
+.header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hh-red), var(--hh-yellow) 50%, var(--hh-blue-light));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  height: 48px;
+  width: auto;
+  filter: drop-shadow(0 0 8px rgba(92, 111, 240, 0.45));
+}
+
+.title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.status {
+  font-size: 0.8rem;
+  color: var(--hh-green);
+}
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hh-green);
+  margin-right: 4px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.openInfo {
+  color: var(--hh-muted);
+  font-size: 0.85rem;
+}
+
+.newChat {
+  background: transparent;
+  color: var(--hh-text);
+  border: 1px solid var(--hh-border);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.newChat:hover {
+  border-color: var(--hh-yellow);
+  color: var(--hh-yellow);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (max-width: 600px) {
+  .openInfo { display: none; }
+  .header { padding: 12px 14px; }
+}

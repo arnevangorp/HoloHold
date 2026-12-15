@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "adaptivecards": "^3.0.5",
+    "axios": "^1.13.6",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-router-dom": "^7.13.1",
     "uuid": "^13.0.0"
   },
   "devDependencies": {

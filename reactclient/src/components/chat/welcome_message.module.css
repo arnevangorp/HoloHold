@@ -1,0 +1,87 @@
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hh-surface-2);
+  border: 1px solid var(--hh-border);
+}
+
+.card {
+  max-width: 620px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hh-surface);
+  border: 1px solid var(--hh-border);
+}
+
+.banner {
+  padding: 22px 22px 16px;
+  background:
+    linear-gradient(135deg, rgba(59, 76, 202, 0.9), rgba(30, 37, 66, 0.95)),
+    var(--hh-blue);
+  border-bottom: 3px solid var(--hh-yellow);
+}
+
+.kicker {
+  color: var(--hh-yellow);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.body {
+  padding: 16px 22px 20px;
+  color: var(--hh-text);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.primary {
+  background: var(--hh-yellow);
+  color: #1a1a1a;
+  border: none;
+}
+
+.primary:hover { background: var(--hh-yellow-dark); }
+
+.secondary {
+  background: var(--hh-surface-2);
+  color: var(--hh-text);
+  border: 1px solid var(--hh-border);
+}
+
+.secondary:hover {
+  border-color: var(--hh-yellow);
+  color: var(--hh-yellow);
+}

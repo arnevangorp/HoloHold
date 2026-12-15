@@ -1,0 +1,48 @@
+.inputArea {
+  padding: 12px 24px 22px;
+  border-top: 1px solid var(--hh-border);
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--hh-surface);
+  border: 1px solid var(--hh-border);
+  border-radius: 14px;
+  padding: 6px 6px 6px 16px;
+}
+
+.inputRow:focus-within {
+  border-color: var(--hh-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 203, 5, 0.15);
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--hh-text);
+  padding: 8px 0;
+}
+
+.input::placeholder {
+  color: var(--hh-muted);
+}
+
+.send {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: none;
+  background: var(--hh-yellow);
+  color: #1a1a1a;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+
+.send:disabled {
+  opacity: 0.45;
+}
