@@ -52,9 +52,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
+// CORS has to come before UseAuthorization
 app.UseCors();
+
+app.UseAuthorization();
 
 app.MapControllers();
 

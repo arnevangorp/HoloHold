@@ -1,17 +1,20 @@
-﻿using HoloHold.Core;
+using HoloAgent.API.AdaptiveCardHolders;
+using HoloHold.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSwaggerGen();
+
+// The React client runs on another port
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
         policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 });
 
-// Add services to the container.
-
+// Agent + tools (HoloHold.Core) and the Adaptive Cards
 builder.Services.AddHoloHoldChatbot();
+builder.Services.AddSingleton<AdaptiveCardService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -28,9 +31,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
+// CORS has to come before UseAuthorization
 app.UseCors();
+
+app.UseAuthorization();
 
 app.MapControllers();
 

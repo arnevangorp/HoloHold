@@ -16,14 +16,14 @@ export default function ChatScreen() {
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(false);
 
-    const sendMessage = async (text) => {
+    const sendMessage = async (text, data) => {
         if (!text.trim() || loading) return;
 
         setMessages((prev) => [...prev, { sender: 'user', text }]);
         setLoading(true);
 
         try {
-            const result = await ChatService.sendMessage(sessionId, text);
+            const result = await ChatService.sendMessage(sessionId, text, data);
             setMessages((prev) => [...prev, toBotMessage(result.data.reply)]);
         }
         catch (error) {
