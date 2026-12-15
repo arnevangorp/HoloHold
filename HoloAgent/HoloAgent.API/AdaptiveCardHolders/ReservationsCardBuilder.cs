@@ -3,54 +3,43 @@ using static HoloAgent.API.AdaptiveCardHolders.CardHelper;
 
 namespace HoloAgent.API.AdaptiveCardHolders
 {
-    // Card 7: all reservations of a customer, with Change and Cancel per reservation
+    // Card 7: all reservations of a customer. One block per reservation: pickup code and date,
+    // small images of the cards, the total, and Change and Cancel.
     public static class ReservationsCardBuilder
     {
         public static string Build(ReservationsResponse response, Images images)
         {
-            var body = new List<object?>
+            var reservations = response.Reservations.OrderBy(r => r.PickupDate).ToList();
+            var subtitle = reservations.Count switch
             {
-                Columns(
-                    Column("auto", Image(images.Calendar, "Reservaties", width: "36px", height: "36px")),
-                    Column("stretch", Text("Mijn reservaties", size: "Large", weight: "Bolder"))),
-                Text(response.Answer)
+                0 => "Je hebt nog geen reservaties",
+                1 => "1 reservatie",
+                _ => $"{reservations.Count} reservaties"
             };
 
-            var reservations = response.Reservations.OrderBy(r => r.PickupDate).ToList();
-            if (reservations.Count == 0)
+            var body = new List<object?>
             {
-                body.Add(Text("Je hebt nog geen reservaties.", subtle: true));
-            }
+                Header("Mijn reservaties", subtitle, images.Calendar),
+                Text(response.Answer, spacing: "Medium")
+            };
 
             foreach (var reservation in reservations)
             {
-                var items = new List<object?>
-                {
-                    Text(reservation.PickupCode, size: "Large", weight: "Bolder", color: "Accent", align: "Center"),
-                    Text($"Ophalen op {Date(reservation.PickupDate)}", subtle: true, align: "Center", spacing: "None")
-                };
+                var cardNames = string.Join(", ", reservation.Lines.Select(l => l.Quantity > 1 ? $"{l.Quantity}× {l.CardName}" : l.CardName));
 
-                // Same card design as everywhere, a bit smaller
-                foreach (var line in reservation.Lines)
+                body.Add(Container(new object?[]
                 {
-                    var name = line.Quantity > 1 ? $"{line.Quantity} × {line.CardName}" : line.CardName;
-                    items.AddRange(CardBlock(line.CardImageUrl, images, name, null, line.CardCondition, line.PriceAtReservation,
-                        priceTitle: "Prijs per stuk", imageWidth: "90px"));
-                }
-
-                items.Add(Text(ReservationCardBuilder.TotalText(reservation.TotalPrice, reservation.DiscountPercentage),
-                    weight: "Bolder", align: "Center", spacing: "Medium"));
-                items.Add(new
-                {
-                    type = "ActionSet",
-                    actions = new object[]
-                    {
+                    Columns(
+                        Column("stretch", Text(reservation.PickupCode, size: "Medium", weight: "Bolder", color: "Accent")),
+                        Column("auto", Text($"Ophalen {Date(reservation.PickupDate)}", subtle: true, size: "Small", align: "Right"))),
+                    Thumbnails(reservation.Lines.Select(l => l.CardImageUrl), "Kaart"),
+                    Text(cardNames, size: "Small", spacing: "Small"),
+                    Row(reservation.DiscountPercentage > 0 ? $"Totaal (met {reservation.DiscountPercentage:0.#}% korting)" : "Totaal",
+                        Price(reservation.TotalPrice), strong: true),
+                    ActionSet(
                         Button("Wijzig", new { message = $"Ik wil reservatie {reservation.PickupCode} wijzigen", action = "change", pickupCode = reservation.PickupCode }),
-                        Button("Annuleer", new { message = $"Ik wil reservatie {reservation.PickupCode} annuleren", action = "cancel", pickupCode = reservation.PickupCode }, style: "destructive")
-                    }
-                });
-
-                body.Add(Container(items.ToArray(), separator: true));
+                        Button("Annuleer", new { message = $"Ik wil reservatie {reservation.PickupCode} annuleren", action = "cancel", pickupCode = reservation.PickupCode }, style: "destructive"))
+                }, style: "emphasis"));
             }
 
             body.Add(Text(response.Question, spacing: "Medium"));

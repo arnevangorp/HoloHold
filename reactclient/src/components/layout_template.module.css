@@ -1,82 +1,169 @@
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 28px;
-  background: rgba(22, 27, 48, 0.92);
-  border-bottom: 1px solid var(--hh-border);
   position: sticky;
   top: 0;
   z-index: 10;
-  backdrop-filter: blur(6px);
+  background: rgba(16, 20, 38, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hh-border);
 }
 
-/* Pokémon stripe: red - yellow - blue */
+/* Thin Pokémon stripe: red - yellow - blue, fading out at the edges */
 .header::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -4px;
-  height: 3px;
-  background: linear-gradient(90deg, var(--hh-red), var(--hh-yellow) 50%, var(--hh-blue-light));
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--hh-red) 20%,
+    var(--hh-yellow) 50%,
+    var(--hh-blue-light) 80%,
+    transparent 100%);
+  opacity: 0.85;
+}
+
+/* Full width: logo on the left, buttons on the right */
+.inner {
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
 }
 
+/* The logo is a card: slightly tilted, with a glow */
 .logo {
-  height: 48px;
+  height: 50px;
   width: auto;
-  filter: drop-shadow(0 0 8px rgba(92, 111, 240, 0.45));
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 4px 12px rgba(92, 111, 240, 0.55));
+  transition: transform 0.2s ease;
+}
+
+.brand:hover .logo {
+  transform: rotate(0deg) scale(1.05);
 }
 
 .title {
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.titleLight {
+  font-weight: 400;
+  color: var(--hh-muted);
+}
+
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .status {
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--hh-green);
+  font-weight: 600;
 }
 
+/* Green dot with a soft pulse */
 .dot {
-  display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--hh-green);
-  margin-right: 4px;
+  box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.6);
+  animation: hh-pulse 2s infinite;
+}
+
+@keyframes hh-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(62, 207, 142, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0); }
+}
+
+.tagline {
+  color: var(--hh-muted);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.openInfo {
-  color: var(--hh-muted);
-  font-size: 0.85rem;
-}
-
-.newChat {
-  background: transparent;
+/* Quick buttons: small pills with an icon */
+.quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--hh-surface-2);
   color: var(--hh-text);
   border: 1px solid var(--hh-border);
-  border-radius: 10px;
-  padding: 7px 14px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.quick i {
+  color: var(--hh-yellow);
+}
+
+.quick:hover:not(:disabled) {
+  border-color: var(--hh-yellow);
+  background: rgba(255, 203, 5, 0.08);
+}
+
+.quick:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* New chat: small round icon at the end, separated from the quick buttons */
+.newChat {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--hh-muted);
+  border: 1px solid var(--hh-border);
+  font-size: 1rem;
+  transition: border-color 0.15s, color 0.15s;
 }
 
 .newChat:hover {
   border-color: var(--hh-yellow);
   color: var(--hh-yellow);
+}
+
+.quick:focus-visible,
+.newChat:focus-visible {
+  outline: 2px solid var(--hh-yellow);
+  outline-offset: 2px;
 }
 
 .main {
@@ -87,6 +174,10 @@
 }
 
 @media (max-width: 600px) {
-  .openInfo { display: none; }
-  .header { padding: 12px 14px; }
+  .inner { padding: 10px 14px; }
+  .tagline,
+  .titleLight,
+  .quickLabel { display: none; }
+  .quick { width: 34px; padding: 0; justify-content: center; }
+  .logo { height: 42px; }
 }

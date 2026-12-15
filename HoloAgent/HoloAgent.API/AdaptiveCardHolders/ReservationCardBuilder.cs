@@ -3,7 +3,8 @@ using static HoloAgent.API.AdaptiveCardHolders.CardHelper;
 
 namespace HoloAgent.API.AdaptiveCardHolders
 {
-    // Card 6: one reservation (after creating or changing it, or looked up by pickup code), with the pickup code
+    // Card 6: one reservation (after creating or changing it, or looked up by pickup code).
+    // Looks like a ticket: the pickup code big in the middle, then the cards and the total.
     public static class ReservationCardBuilder
     {
         public static string Build(ReservationResponse response, Images images)
@@ -13,32 +14,34 @@ namespace HoloAgent.API.AdaptiveCardHolders
 
             var body = new List<object?>
             {
+                Header("Gereserveerd!", response.Answer, images.Success, style: "good"),
+
+                // The ticket with the pickup code
                 Container(new object?[]
                 {
-                    Columns(
-                        Column("auto", Image(images.Success, "Gelukt", width: "40px", height: "40px")),
-                        Column("stretch",
-                            Text("Je reservatie", size: "Large", weight: "Bolder"),
-                            Text(response.Answer, spacing: "None")))
-                }, style: "emphasis"),
-                Text("Ophaalcode", subtle: true, align: "Center", spacing: "Medium"),
-                Text(reservation.PickupCode, size: "ExtraLarge", weight: "Bolder", color: "Accent", align: "Center", spacing: "None"),
-                Text("Toon deze code aan de kassa.", subtle: true, size: "Small", align: "Center", spacing: "None")
+                    Text("OPHAALCODE", size: "Small", weight: "Bolder", subtle: true, align: "Center"),
+                    Text(reservation.PickupCode, size: "ExtraLarge", weight: "Bolder", color: "Accent", align: "Center", spacing: "None"),
+                    Text($"Ophalen op {Date(reservation.PickupDate)}", weight: "Bolder", align: "Center", spacing: "Small"),
+                    Text("Toon deze code aan de kassa.", subtle: true, size: "Small", align: "Center", spacing: "None")
+                }, style: "emphasis")
             };
 
             foreach (var line in reservation.Lines)
             {
                 var name = line.Quantity > 1 ? $"{line.Quantity} × {line.CardName}" : line.CardName;
-                body.Add(Container(
-                    CardBlock(line.CardImageUrl, images, name, null, line.CardCondition, line.PriceAtReservation, priceTitle: "Prijs per stuk"),
-                    separator: true));
+                body.Add(Container(new object?[]
+                {
+                    CardRow(line.CardImageUrl, images, name, null, line.CardCondition, line.PriceAtReservation,
+                        priceNote: line.Quantity > 1 ? "per stuk" : null, imageWidth: "56px")
+                }, separator: true));
             }
 
             body.Add(Container(new object?[]
             {
-                Text($"Ophalen op {Date(reservation.PickupDate)} op naam van {reservation.Name}.", align: "Center"),
-                Text(TotalText(reservation.TotalPrice, reservation.DiscountPercentage), size: "Large", weight: "Bolder", color: "Accent", align: "Center", spacing: "Small"),
-                string.IsNullOrWhiteSpace(reservation.Remark) ? null : Text($"Opmerking: {reservation.Remark}", subtle: true, align: "Center", spacing: "Small")
+                Row("Op naam van", reservation.Name, spacing: "None"),
+                reservation.DiscountPercentage > 0 ? Row("Korting", $"{reservation.DiscountPercentage:0.#}%") : null,
+                string.IsNullOrWhiteSpace(reservation.Remark) ? null : Row("Opmerking", reservation.Remark),
+                Row("Totaal", Price(reservation.TotalPrice), strong: true, spacing: "Medium")
             }, separator: true));
 
             body.Add(Image(images.Shop, "De HoloHold-winkel"));
