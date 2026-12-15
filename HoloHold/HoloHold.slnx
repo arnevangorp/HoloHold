@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="HoloHold.API/HoloHold.API.csproj" />
+  <Project Path="HoloHold.Contracts/HoloHold.Contracts.csproj" Id="8e15dc99-ae62-479e-ab61-1a406ad6812e" />
+  <Project Path="HoloHold.Domain/HoloHold.Domain.csproj" Id="a4f27e29-9429-470d-92a6-6bb569437760" />
+  <Project Path="HoloHold.Infrastructure/HoloHold.Infrastructure.csproj" Id="9b6b3b5b-d2d2-49ef-9b42-1ebbb525d2be" />
 </Solution>
