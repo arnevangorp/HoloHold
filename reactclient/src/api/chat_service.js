@@ -2,8 +2,9 @@ import apiClient from "./api_client";
 
 const ChatService = {
 
-    sendMessage(sessionId, message) {
-        return apiClient.post('/chat', { sessionId, message });
+    // data: only for a clicked button or submitted form in an Adaptive Card
+    sendMessage(sessionId, message, data) {
+        return apiClient.post('/chat', { sessionId, message, data });
     }
 }
 

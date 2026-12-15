@@ -1,11 +1,38 @@
-﻿@HoloAgent.API_HostAddress = https://localhost:7121
+@HoloAgent.API_HostAddress = https://localhost:7121
 
+### Normal message
 POST {{HoloAgent.API_HostAddress}}/api/chat
 Content-Type: application/json
 
 {
   "sessionId": "test-session-1",
   "message": "Do you have a Charizard from 151?"
+}
+
+### Clicked button in an Adaptive Card (Action.Submit)
+POST {{HoloAgent.API_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "test-session-1",
+  "data": { "message": "Details van de kaart", "action": "details", "cardId": 1 }
+}
+
+### Submitted reservation form (guest)
+POST {{HoloAgent.API_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "test-session-1",
+  "data": {
+    "message": "Bevestig mijn reservatie",
+    "action": "reserve",
+    "cardId": 1,
+    "guestName": "Arne",
+    "quantity": "1",
+    "pickupDate": "2026-12-19",
+    "remark": ""
+  }
 }
 
 ###

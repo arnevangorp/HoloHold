@@ -42,7 +42,8 @@ const hostConfig = new AdaptiveCards.HostConfig({
     }
 });
 
-// Renders an Adaptive Card once. Buttons (Action.Submit) send data.message as a new chat message.
+// Renders an Adaptive Card once. Buttons (Action.Submit) send data.message as a new chat message,
+// together with all data (the button's fields + the values of the inputs in a form).
 function AdaptiveCardView({ cardJson, onSend }) {
     const cardRef = useRef(null);
 
@@ -61,7 +62,7 @@ function AdaptiveCardView({ cardJson, onSend }) {
                 window.open(action.url, '_blank');
             }
             else if (action instanceof AdaptiveCards.SubmitAction && action.data?.message) {
-                onSendRef.current(action.data.message);
+                onSendRef.current(action.data.message, action.data);
             }
         };
 
