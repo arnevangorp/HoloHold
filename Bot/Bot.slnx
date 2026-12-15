@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Bot.API/Bot.API.csproj" />
+  <Project Path="Bot.Core/Bot.Core.csproj" />
+</Solution>

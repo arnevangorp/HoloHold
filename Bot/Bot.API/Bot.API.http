@@ -1,0 +1,19 @@
+@Bot.API_HostAddress = http://localhost:5185
+
+### Gewoon bericht
+POST {{Bot.API_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "test-1",
+  "message": "Hallo!"
+}
+
+### Ingediend formulier (Action.Submit van een adaptive card)
+POST {{Bot.API_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "test-1",
+  "data": { "actie": "details", "kaartId": 1 }
+}
