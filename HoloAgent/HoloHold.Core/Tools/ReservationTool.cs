@@ -7,24 +7,27 @@ namespace HoloHold.Core.Tools
 {
     public class ReservationTool : HoloHoldApiTool
     {
-        private const string DateError = "Invalid pickup date, use the format yyyy-MM-dd.";
+        private const string DateError = "Error: invalid pickup date, use the format yyyy-MM-dd.";
 
         public ReservationTool(IConfiguration config) : base(config)
         {
         }
 
         // GET api/reservations/{pickupCode}
-        [Description("Gets one reservation by its pickup code (e.g. 'HH-4K7P'). Guests use this to look up their reservation.")]
-        public async Task<ToolResult<ReservationModel>> GetReservationAsync(
+        [Description("Gets one reservation by its pickup code (e.g. 'HH-4K7P'). Guests use this to look up their reservation. " +
+                     "Returns null when the pickup code doesn't exist. Give the result in JSON syntax.")]
+        public async Task<ReservationModel?> GetReservationAsync(
             [Description("Pickup code, e.g. 'HH-4K7P'")] string pickupCode)
         {
-            return await SendAsync<ReservationModel>(() => HttpClient.GetAsync($"reservations/{Uri.EscapeDataString(pickupCode.Trim())}"));
+            var (reservation, _) = await SendAsync<ReservationModel>(() => HttpClient.GetAsync($"reservations/{Uri.EscapeDataString(pickupCode.Trim())}"));
+            return reservation;
         }
 
         // POST api/reservations
         [Description("Reserves one or more cards. Give a customerId for a registered customer (5% discount for more than 1 card), " +
-                     "or a guestName for a guest. The API stores the current price, lowers the stock and returns the pickup code.")]
-        public async Task<ToolResult<ReservationModel>> CreateReservationAsync(
+                     "or a guestName for a guest. The API stores the current price, lowers the stock and returns the reservation with the pickup code, " +
+                     "or a text starting with 'Error:' (e.g. not enough stock). Give the result in JSON syntax.")]
+        public async Task<object> CreateReservationAsync(
             [Description("Pickup date in format yyyy-MM-dd, today or later")] string pickupDate,
             [Description("The cards to reserve, each with cardId and quantity")] List<ReservationLineInputModel> lines,
             [Description("Id of the registered customer. Leave empty for a guest.")] int? customerId = null,
@@ -33,7 +36,7 @@ namespace HoloHold.Core.Tools
         {
             if (!TryParseDate(pickupDate, out var date))
             {
-                return ToolResult<ReservationModel>.Fail(DateError);
+                return DateError;
             }
 
             var reservation = new CreateReservationModel
@@ -45,13 +48,15 @@ namespace HoloHold.Core.Tools
                 Lines = lines
             };
 
-            return await SendAsync<ReservationModel>(() => HttpClient.PostAsJsonAsync("reservations", reservation));
+            var (created, error) = await SendAsync<ReservationModel>(() => HttpClient.PostAsJsonAsync("reservations", reservation));
+            return (object?)created ?? error ?? "Error: unknown";
         }
 
         // PUT api/reservations/{pickupCode}
         [Description("Changes a reservation. Only pass what changes: the pickup date, the remark and/or cards " +
-                     "(new card = added, existing card = new quantity, quantity 0 = removed).")]
-        public async Task<ToolResult<ReservationModel>> UpdateReservationAsync(
+                     "(new card = added, existing card = new quantity, quantity 0 = removed). " +
+                     "Returns the changed reservation, or a text starting with 'Error:'. Give the result in JSON syntax.")]
+        public async Task<object> UpdateReservationAsync(
             [Description("Pickup code of the reservation")] string pickupCode,
             [Description("New pickup date in format yyyy-MM-dd")] string? pickupDate = null,
             [Description("New remark")] string? remark = null,
@@ -62,24 +67,25 @@ namespace HoloHold.Core.Tools
             {
                 if (!TryParseDate(pickupDate, out var parsed))
                 {
-                    return ToolResult<ReservationModel>.Fail(DateError);
+                    return DateError;
                 }
                 date = parsed;
             }
 
             var changes = new UpdateReservationModel { PickupDate = date, Remark = remark, Lines = lines };
 
-            return await SendAsync<ReservationModel>(() =>
+            var (updated, error) = await SendAsync<ReservationModel>(() =>
                 HttpClient.PutAsJsonAsync($"reservations/{Uri.EscapeDataString(pickupCode.Trim())}", changes));
+            return (object?)updated ?? error ?? "Error: unknown";
         }
 
         // DELETE api/reservations/{pickupCode}
         [Description("Cancels a reservation: it is deleted and the cards go back in stock. Ask the customer to confirm first.")]
-        public async Task<ToolResult<bool>> CancelReservationAsync(
+        public async Task<string> CancelReservationAsync(
             [Description("Pickup code of the reservation")] string pickupCode)
         {
-            var result = await SendAsync<bool>(() => HttpClient.DeleteAsync($"reservations/{Uri.EscapeDataString(pickupCode.Trim())}"));
-            return result.Success ? ToolResult<bool>.Ok(true) : result;
+            var (_, error) = await SendAsync<object>(() => HttpClient.DeleteAsync($"reservations/{Uri.EscapeDataString(pickupCode.Trim())}"));
+            return error ?? "The reservation is cancelled and the cards are back in stock.";
         }
     }
 }

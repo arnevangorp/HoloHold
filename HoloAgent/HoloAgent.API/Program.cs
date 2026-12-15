@@ -1,4 +1,3 @@
-using HoloAgent.API.AdaptiveCardHolders;
 using HoloHold.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,9 +11,8 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 });
 
-// Agent + tools (HoloHold.Core) and the Adaptive Cards
+// Agent + tools (HoloHold.Core)
 builder.Services.AddHoloHoldChatbot();
-builder.Services.AddSingleton<AdaptiveCardService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

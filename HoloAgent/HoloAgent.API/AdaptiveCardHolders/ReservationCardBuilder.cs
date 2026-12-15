@@ -6,14 +6,14 @@ namespace HoloAgent.API.AdaptiveCardHolders
     // Card 6: one reservation (after creating or changing it, or looked up by pickup code), with the pickup code
     public static class ReservationCardBuilder
     {
-        public static string Build(BotResponse response, Images images)
+        public static string Build(ReservationResponse response, Images images)
         {
             var reservation = response.Reservation;
-            if (reservation == null) return CardHelper.Build(new List<object> { Text(response.Answer) });
+            if (reservation == null) return CardHelper.Build(new List<object?> { Text(response.Answer) });
 
-            var body = new List<object>
+            var body = new List<object?>
             {
-                Container(new object[]
+                Container(new object?[]
                 {
                     Columns(
                         Column("auto", Image(images.Success, "Gelukt", width: "40px", height: "40px")),
@@ -28,19 +28,18 @@ namespace HoloAgent.API.AdaptiveCardHolders
 
             foreach (var line in reservation.Lines)
             {
-                body.Add(Columns(
-                    Column("auto", Image(line.CardImageUrl ?? images.CardPlaceholder, line.CardName, width: "48px")),
-                    Column("stretch",
-                        Text($"{line.Quantity} × {line.CardName}", weight: "Bolder"),
-                        Text($"{Condition(line.CardCondition)} · {Price(line.PriceAtReservation)} per stuk", subtle: true, spacing: "None"))));
+                var name = line.Quantity > 1 ? $"{line.Quantity} × {line.CardName}" : line.CardName;
+                body.Add(Container(
+                    CardBlock(line.CardImageUrl, images, name, null, line.CardCondition, line.PriceAtReservation, priceTitle: "Prijs per stuk"),
+                    separator: true));
             }
 
-            body.Add(Facts(
-                ("Naam", reservation.Name),
-                ("Ophalen", Date(reservation.PickupDate)),
-                ("Korting", reservation.DiscountPercentage > 0 ? $"{reservation.DiscountPercentage:0.#}%" : "Geen"),
-                ("Totaal", Price(reservation.TotalPrice)),
-                ("Opmerking", string.IsNullOrWhiteSpace(reservation.Remark) ? "-" : reservation.Remark)));
+            body.Add(Container(new object?[]
+            {
+                Text($"Ophalen op {Date(reservation.PickupDate)} op naam van {reservation.Name}.", align: "Center"),
+                Text(TotalText(reservation.TotalPrice, reservation.DiscountPercentage), size: "Large", weight: "Bolder", color: "Accent", align: "Center", spacing: "Small"),
+                string.IsNullOrWhiteSpace(reservation.Remark) ? null : Text($"Opmerking: {reservation.Remark}", subtle: true, align: "Center", spacing: "Small")
+            }, separator: true));
 
             body.Add(Image(images.Shop, "De HoloHold-winkel"));
             body.Add(Text(response.Question, spacing: "Medium"));
@@ -53,5 +52,9 @@ namespace HoloAgent.API.AdaptiveCardHolders
 
             return CardHelper.Build(body, actions);
         }
+
+        public static string TotalText(decimal total, decimal discountPercentage) => discountPercentage > 0
+            ? $"Totaal {Price(total)} (met {discountPercentage:0.#}% korting)"
+            : $"Totaal {Price(total)}";
     }
 }

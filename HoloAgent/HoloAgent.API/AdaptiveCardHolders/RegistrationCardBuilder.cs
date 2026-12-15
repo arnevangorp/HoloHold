@@ -6,9 +6,9 @@ namespace HoloAgent.API.AdaptiveCardHolders
     // Card 4: form to register as a new customer
     public static class RegistrationCardBuilder
     {
-        public static string Build(BotResponse response, Images images)
+        public static string Build(RegistrationResponse response, Images images)
         {
-            var body = new List<object>
+            var body = new List<object?>
             {
                 Columns(
                     Column("auto", Image(images.Logo, "HoloHold logo", width: "40px", height: "40px")),

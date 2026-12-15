@@ -1,4 +1,3 @@
-using HoloHold.Core.Models;
 using Microsoft.Extensions.Configuration;
 using System.Net;
 using System.Net.Http.Json;
@@ -6,6 +5,8 @@ using System.Net.Http.Json;
 namespace HoloHold.Core.Tools
 {
     // Base class for the tools: one HttpClient to the HoloHold API and one way to handle its answers.
+    // The tools give the data straight to the agent (like the search tool in the first version),
+    // because the agent copies plain data into its JSON much better than a wrapper object.
     public abstract class HoloHoldApiTool
     {
         protected readonly HttpClient HttpClient;
@@ -18,7 +19,9 @@ namespace HoloHold.Core.Tools
             HttpClient = new HttpClient { BaseAddress = new Uri(url) };
         }
 
-        protected static async Task<ToolResult<T>> SendAsync<T>(Func<Task<HttpResponseMessage>> call)
+        // Data when the call worked, otherwise the error message of the API
+        // (e.g. "Not enough stock for Charizard ex (151): 1 left.")
+        protected static async Task<(T? Data, string? Error)> SendAsync<T>(Func<Task<HttpResponseMessage>> call)
         {
             try
             {
@@ -26,7 +29,6 @@ namespace HoloHold.Core.Tools
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    // The API returns its own message, e.g. "Not enough stock for Charizard ex (151): 1 left."
                     var message = (await response.Content.ReadAsStringAsync()).Trim().Trim('"');
 
                     if (string.IsNullOrWhiteSpace(message))
@@ -36,20 +38,20 @@ namespace HoloHold.Core.Tools
                             : $"The HoloHold API returned error {(int)response.StatusCode}.";
                     }
 
-                    return ToolResult<T>.Fail(message);
+                    return (default, "Error: " + message);
                 }
 
                 // 204 No Content (DELETE) has no body
                 if (response.StatusCode == HttpStatusCode.NoContent)
                 {
-                    return ToolResult<T>.Ok(default);
+                    return (default, null);
                 }
 
-                return ToolResult<T>.Ok(await response.Content.ReadFromJsonAsync<T>());
+                return (await response.Content.ReadFromJsonAsync<T>(), null);
             }
             catch (HttpRequestException)
             {
-                return ToolResult<T>.Fail("The HoloHold API can't be reached. Is it running?");
+                return (default, "Error: the HoloHold API can't be reached. Is it running?");
             }
         }
 

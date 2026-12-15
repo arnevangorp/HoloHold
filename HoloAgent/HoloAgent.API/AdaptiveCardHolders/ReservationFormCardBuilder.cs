@@ -6,24 +6,21 @@ namespace HoloAgent.API.AdaptiveCardHolders
     // Card 5: form to reserve a card (quantity, pickup date, remark)
     public static class ReservationFormCardBuilder
     {
-        public static string Build(BotResponse response, Images images)
+        public static string Build(ReservationFormResponse response, Images images)
         {
-            var card = response.Card;
-            if (card == null) return CardHelper.Build(new List<object> { Text(response.Answer) });
+            var form = response.ReservationForm;
+            var card = form?.Card;
+            if (card == null) return CardHelper.Build(new List<object?> { Text(response.Answer) });
 
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             var tomorrow = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
-            var forWho = response.CustomerId != null ? "als klant" : $"als gast ({response.GuestName})";
+            var forWho = form!.CustomerId != null ? "als klant" : $"als gast ({form.GuestName})";
 
-            var body = new List<object>
+            var body = new List<object?> { Text($"Reserveer {card.Name}", size: "Large", weight: "Bolder") };
+            body.AddRange(CardBlock(card.ImageUrl, images, card.Name, $"{card.SetName} · {card.Rarity}", card.Condition, card.Price, priceTitle: "Prijs per stuk"));
+            body.Add(Text($"{card.Stock} op voorraad · je reserveert {forWho}", subtle: true, size: "Small", align: "Center", spacing: "Small"));
+            body.AddRange(new object?[]
             {
-                Columns(
-                    Column("auto", Image(card.ImageUrl ?? images.CardPlaceholder, card.Name, width: "90px")),
-                    Column("stretch",
-                        Text($"Reserveer {card.Name}", size: "Medium", weight: "Bolder"),
-                        Text($"{card.SetName} · {Condition(card.Condition)}", subtle: true, spacing: "None"),
-                        Text($"{Price(card.Price)} per stuk · {card.Stock} op voorraad", size: "Small"),
-                        Text($"Je reserveert {forWho}.", size: "Small", subtle: true))),
                 Text(response.Answer),
                 new
                 {
@@ -54,7 +51,7 @@ namespace HoloAgent.API.AdaptiveCardHolders
                     placeholder = "Bv. graag in een toploader",
                     isMultiline = true
                 }
-            };
+            });
 
             var actions = new List<object>
             {
@@ -64,8 +61,8 @@ namespace HoloAgent.API.AdaptiveCardHolders
                     message = $"Bevestig mijn reservatie van {card.Name}",
                     action = "reserve",
                     cardId = card.Id,
-                    customerId = response.CustomerId,
-                    guestName = response.GuestName
+                    customerId = form.CustomerId,
+                    guestName = form.GuestName
                 }, style: "positive"),
                 Button("Annuleer", new { message = "Ik wil toch niet reserveren", action = "search" })
             };

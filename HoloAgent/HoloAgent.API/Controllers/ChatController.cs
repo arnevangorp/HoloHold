@@ -10,12 +10,14 @@ using System.Text.Json;
 public class ChatController : ControllerBase
 {
     private readonly AgentChatService _agentChatService;
-    private readonly AdaptiveCardService _cardService;
+    private readonly Images _images;
 
-    public ChatController(AgentChatService agentChatService, AdaptiveCardService cardService)
+    public ChatController(AgentChatService agentChatService, IConfiguration config)
     {
         _agentChatService = agentChatService;
-        _cardService = cardService;
+
+        // Our own images (logo, banner, icons) in Azure Blob Storage, see appsettings.json
+        _images = config.GetSection("Images").Get<Images>() ?? new Images();
     }
 
     [HttpPost]
@@ -28,24 +30,94 @@ public class ChatController : ControllerBase
             return BadRequest("Give a Message or Data.");
         }
 
-        var botReply = await _agentChatService.GetChatResponseAsync(request.SessionId, userInput);
+        var botreply = await _agentChatService.GetChatResponseAsync(request.SessionId, userInput);
+        var json = ExtractJson(botreply);
 
-        var botResponse = BotResponse.TryParse(botReply);
-        if (botResponse == null)
+        string reply;
+        string type = "card";
+
+        // Check "reservationForm" and "reservations" before "card" and "reservation"
+        if (HasKey(json, "reservationForm"))
         {
-            return Ok(new ChatResponseDto { Type = "text", Reply = botReply });
+            reply = ReservationFormCardBuilder.Build(Deserialize<ReservationFormResponse>(json), _images);
+        }
+        else if (HasKey(json, "reservations"))
+        {
+            reply = ReservationsCardBuilder.Build(Deserialize<ReservationsResponse>(json), _images);
+        }
+        else if (HasKey(json, "reservation"))
+        {
+            reply = ReservationCardBuilder.Build(Deserialize<ReservationResponse>(json), _images);
+        }
+        else if (HasKey(json, "cards"))
+        {
+            reply = CardSearchCardBuilder.Build(Deserialize<CardSearchResponse>(json), _images);
+        }
+        else if (HasKey(json, "card"))
+        {
+            reply = CardDetailCardBuilder.Build(Deserialize<CardDetailResponse>(json), _images);
+        }
+        else if (HasKey(json, "registration"))
+        {
+            reply = RegistrationCardBuilder.Build(Deserialize<RegistrationResponse>(json), _images);
+        }
+        else if (HasKey(json, "welcome"))
+        {
+            reply = WelcomeCardBuilder.Build(Deserialize<WelcomeResponse>(json), _images);
+        }
+        else
+        {
+            // Normal text, or JSON without a card (only "answer" and "question"): show it as text
+            reply = TextFromJson(json) ?? botreply;
+            type = "text";
         }
 
-        var card = _cardService.Build(botResponse);
-        if (card == null)
-        {
-            // Unknown type: show the text the agent gave
-            var text = string.Join("\n\n", new[] { botResponse.Answer, botResponse.Question }
-                .Where(t => !string.IsNullOrWhiteSpace(t)));
-            return Ok(new ChatResponseDto { Type = "text", Reply = text });
-        }
+        return Ok(new ChatResponseDto { Type = type, Reply = reply });
+    }
 
-        return Ok(new ChatResponseDto { Type = "card", Reply = card });
+    private bool HasKey(string result, string key)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(result);
+            return doc.RootElement.TryGetProperty(key, out _);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // {"answer": "...", "question": "..."} -> "answer\n\nquestion". Null when it's not such JSON.
+    private static string? TextFromJson(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+
+            var parts = new[] { "answer", "question" }
+                .Select(key => doc.RootElement.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null)
+                .Where(text => !string.IsNullOrWhiteSpace(text))
+                .ToList();
+
+            return parts.Count > 0 ? string.Join("\n\n", parts) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    // Web options: also reads numbers that the agent wrote as text ("price": "49.99")
+    private static T Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json, JsonSerializerOptions.Web)!;
+
+    // The model sometimes puts text or ```json around its JSON anyway: take the part from the first { to the last }
+    private static string ExtractJson(string botreply)
+    {
+        var start = botreply.IndexOf('{');
+        var end = botreply.LastIndexOf('}');
+        return start >= 0 && end > start ? botreply[start..(end + 1)] : botreply;
     }
 
     // A clicked button or submitted form (Action.Submit) arrives in Data.
