@@ -1,0 +1,51 @@
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.userBubble {
+  max-width: 70%;
+  padding: 10px 16px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--hh-blue);
+  color: #fff;
+  white-space: pre-wrap;
+  box-shadow: 0 4px 14px rgba(59, 76, 202, 0.35);
+}
+
+.botRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hh-surface-2);
+  border: 1px solid var(--hh-border);
+}
+
+.botBubble,
+.errorBubble {
+  max-width: 75%;
+  padding: 10px 16px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--hh-surface);
+  border: 1px solid var(--hh-border);
+  white-space: pre-wrap;
+}
+
+.errorBubble {
+  border-color: var(--hh-red);
+  color: #ffb3b3;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+}
