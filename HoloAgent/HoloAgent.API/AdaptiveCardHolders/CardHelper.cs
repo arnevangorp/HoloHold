@@ -133,6 +133,84 @@ namespace HoloAgent.API.AdaptiveCardHolders
             items = Items(items)
         };
 
+        // ---------- Building blocks of the HoloHold design ----------
+
+        // Colored band at the top of a card: title, a line under it and an optional icon on the left.
+        // style: "emphasis" (dark blue), "good" (green, e.g. reservation done) or "accent" (blue).
+        public static object Header(string title, string? subtitle, string? iconUrl = null, string style = "emphasis") => new
+        {
+            type = "Container",
+            style,
+            bleed = true,
+            items = Items(Columns(
+                Column("auto", Image(iconUrl, title, width: "40px", height: "40px")),
+                Column("stretch",
+                    Text(title, size: "Large", weight: "Bolder"),
+                    string.IsNullOrWhiteSpace(subtitle) ? null : Text(subtitle, subtle: true, spacing: "None"))))
+        };
+
+        // Color of a condition: green for Mint and Near Mint, orange for Excellent and Good,
+        // red for the played ones (yellow is kept for prices)
+        public static string ConditionColor(string? condition) => (condition ?? "").Replace(" ", "").ToLowerInvariant() switch
+        {
+            "mint" or "nearmint" => "Good",
+            "excellent" or "good" => "Warning",
+            _ => "Attention"
+        };
+
+        // "● Near Mint" in the color of the condition
+        public static object ConditionLabel(string? condition, string? spacing = "None") =>
+            Text($"● {Condition(condition)}", size: "Small", weight: "Bolder", color: ConditionColor(condition), spacing: spacing);
+
+        // One Pokémon card as a row: small image on the left, name, set, condition and price on the right.
+        // Used for search results, reservation lines and the reservation form.
+        public static object CardRow(string? imageUrl, Images images, string name, string? subtitle, string? condition,
+            decimal price, string? priceNote = null, string imageWidth = "72px")
+        {
+            var width = int.Parse(imageWidth.Replace("px", ""));
+            var height = $"{Math.Round(width * 337.0 / 245)}px"; // TCGdex cards are 245x337
+
+            return Columns(
+                Column("auto", Image(string.IsNullOrWhiteSpace(imageUrl) ? images.CardPlaceholder : imageUrl, name, width: imageWidth, height: height)),
+                Column("stretch",
+                    Text(name, weight: "Bolder"),
+                    string.IsNullOrWhiteSpace(subtitle) ? null : Text(subtitle, subtle: true, size: "Small", spacing: "None"),
+                    ConditionLabel(condition, spacing: "Small"),
+                    price > 0 ? Text(Price(price), size: "Large", weight: "Bolder", color: "Accent", spacing: "Small") : null,
+                    string.IsNullOrWhiteSpace(priceNote) ? null : Text(priceNote, subtle: true, size: "Small", spacing: "None")));
+        }
+
+        // "Label ............ value" on one line, e.g. for the total of a reservation
+        public static object Row(string label, string? value, bool strong = false, string? spacing = "Small") => new
+        {
+            type = "ColumnSet",
+            spacing,
+            columns = new object[]
+            {
+                new { type = "Column", width = "stretch", verticalContentAlignment = "Center", items = new[] { Text(label, subtle: !strong, weight: strong ? "Bolder" : null) } },
+                new
+                {
+                    type = "Column",
+                    width = "auto",
+                    verticalContentAlignment = "Center",
+                    items = new[] { Text(value, weight: "Bolder", size: strong ? "Large" : null, color: strong ? "Accent" : null, align: "Right") }
+                }
+            }
+        };
+
+        // Small thumbnails next to each other (e.g. the cards of one reservation)
+        public static object? Thumbnails(IEnumerable<string?> urls, string altText)
+        {
+            var images = urls.Where(u => !string.IsNullOrWhiteSpace(u))
+                .Select(u => new { type = "Image", url = u, altText })
+                .ToArray();
+
+            return images.Length == 0 ? null : new { type = "ImageSet", imageSize = "Small", spacing = "Small", images };
+        }
+
+        // Buttons inside the body of a card (e.g. per search result)
+        public static object ActionSet(params object[] actions) => new { type = "ActionSet", spacing = "Small", actions };
+
         // Turns body + actions into a full Adaptive Card (version 1.5: supported by Teams and React)
         public static string Build(List<object?> body, List<object>? actions = null)
         {

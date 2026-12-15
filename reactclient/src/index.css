@@ -41,35 +41,120 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--hh-border); border-radius: 8px; }
 
 /* ---------- Adaptive Cards (rendered by the adaptivecards library) ---------- */
+/* The colors of the cards themselves are in the hostConfig in adaptive_card_view.jsx */
 .ac-adaptiveCard {
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--hh-border);
   overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Containers with their own style (headers, the pickup code ticket, a reservation): rounded corners */
+.ac-adaptiveCard .ac-container[style*="background-color"] {
+  border-radius: 12px;
 }
 
 .ac-image {
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
 }
 
+/* Card images (portrait): a bit of depth, like a real card in your hand */
+.ac-image[style*="height"][style*="width"] {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* Small card images next to each other (my reservations) */
+.ac-imageSet .ac-image {
+  width: 44px !important;
+  height: 61px !important;
+  max-height: none !important;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Buttons ---------- */
+/* Normal button: outlined */
 .ac-pushButton {
-  background: var(--hh-yellow);
-  color: #1a1a1a;
-  border: none;
-  border-radius: 8px;
-  padding: 6px 14px;
+  background: transparent;
+  color: var(--hh-text);
+  border: 1px solid var(--hh-border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-height: 38px;
   font-weight: 600;
+  font-size: 0.88rem;
   cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .ac-pushButton:hover {
+  border-color: var(--hh-yellow);
+  color: var(--hh-yellow);
+}
+
+/* Main action (style "positive"): yellow */
+.ac-pushButton.style-positive {
+  background: var(--hh-yellow);
+  border-color: var(--hh-yellow);
+  color: #1a1a1a;
+}
+
+.ac-pushButton.style-positive:hover {
   background: var(--hh-yellow-dark);
+  border-color: var(--hh-yellow-dark);
+  color: #1a1a1a;
+}
+
+/* Cancel (style "destructive"): red outline */
+.ac-pushButton.style-destructive {
+  border-color: rgba(238, 21, 21, 0.6);
+  color: #ff8a8a;
+}
+
+.ac-pushButton.style-destructive:hover {
+  background: rgba(238, 21, 21, 0.15);
+  border-color: var(--hh-red);
+  color: #ffb3b3;
+}
+
+.ac-pushButton:focus-visible {
+  outline: 2px solid var(--hh-yellow);
+  outline-offset: 2px;
+}
+
+/* ---------- Form fields ---------- */
+.ac-input-container label,
+.ac-adaptiveCard label {
+  color: var(--hh-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 4px;
 }
 
 .ac-input {
   background: var(--hh-bg);
   color: var(--hh-text);
   border: 1px solid var(--hh-border);
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ac-input:focus {
+  outline: none;
+  border-color: var(--hh-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 203, 5, 0.15);
+}
+
+.ac-input::placeholder {
+  color: #6b7399;
+}
+
+/* Calendar icon of the date field in the light color */
+.ac-input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.7;
 }

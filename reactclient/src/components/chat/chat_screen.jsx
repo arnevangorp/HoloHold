@@ -45,7 +45,7 @@ export default function ChatScreen() {
     };
 
     return (
-        <Layout onNewChat={startNewChat}>
+        <Layout onNewChat={startNewChat} onSend={sendMessage} busy={loading}>
             <div className={styles.chat}>
                 <MessageList
                     messages={messages}

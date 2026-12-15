@@ -10,15 +10,14 @@ namespace HoloAgent.API.AdaptiveCardHolders
         {
             var body = new List<object?>
             {
+                Header("Registreer als klant", "Eén keer registreren, daarna reserveer je met je e-mailadres", images.Logo),
+                Text(response.Answer, spacing: "Medium"),
+                Text("★ Klanten krijgen 5% korting als ze meer dan 1 kaart reserveren.", color: "Good", weight: "Bolder", size: "Small"),
                 Columns(
-                    Column("auto", Image(images.Logo, "HoloHold logo", width: "40px", height: "40px")),
-                    Column("stretch", Text("Registreer als klant", size: "Large", weight: "Bolder"))),
-                Text(response.Answer),
-                Input("firstName", "Voornaam", "Bv. Arne", required: true),
-                Input("lastName", "Achternaam", "Bv. Van Gorp", required: true),
+                    Column("stretch", Input("firstName", "Voornaam", "Bv. Arne", required: true)),
+                    Column("stretch", Input("lastName", "Achternaam", "Bv. Van Gorp", required: true))),
                 Input("email", "E-mailadres", "naam@voorbeeld.be", required: true, style: "Email"),
-                Input("phoneNumber", "Telefoon (optioneel)", "Bv. 0470 12 34 56", required: false, style: "Tel"),
-                Text("Klanten krijgen 5% korting als ze meer dan 1 kaart reserveren.", subtle: true, size: "Small")
+                Input("phoneNumber", "Telefoon (optioneel)", "Bv. 0470 12 34 56", required: false, style: "Tel")
             };
 
             var actions = new List<object>

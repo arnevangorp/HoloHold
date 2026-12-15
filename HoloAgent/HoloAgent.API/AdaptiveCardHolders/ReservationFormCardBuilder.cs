@@ -14,35 +14,39 @@ namespace HoloAgent.API.AdaptiveCardHolders
 
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             var tomorrow = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
-            var forWho = form!.CustomerId != null ? "als klant" : $"als gast ({form.GuestName})";
+            var forWho = form!.CustomerId != null ? "Je reserveert als klant" : $"Je reserveert als gast: {form.GuestName}";
 
-            var body = new List<object?> { Text($"Reserveer {card.Name}", size: "Large", weight: "Bolder") };
-            body.AddRange(CardBlock(card.ImageUrl, images, card.Name, $"{card.SetName} · {card.Rarity}", card.Condition, card.Price, priceTitle: "Prijs per stuk"));
-            body.Add(Text($"{card.Stock} op voorraad · je reserveert {forWho}", subtle: true, size: "Small", align: "Center", spacing: "Small"));
-            body.AddRange(new object?[]
+            var body = new List<object?>
             {
-                Text(response.Answer),
-                new
+                Header("Reserveren", forWho),
+                Container(new object?[]
                 {
-                    type = "Input.Number",
-                    id = "quantity",
-                    label = "Aantal",
-                    min = 1,
-                    max = Math.Max(1, card.Stock),
-                    value = 1,
-                    isRequired = true,
-                    errorMessage = $"Kies tussen 1 en {card.Stock}."
-                },
-                new
-                {
-                    type = "Input.Date",
-                    id = "pickupDate",
-                    label = "Ophaaldatum",
-                    min = today,
-                    value = tomorrow,
-                    isRequired = true,
-                    errorMessage = "Kies een ophaaldatum vanaf vandaag."
-                },
+                    CardRow(card.ImageUrl, images, card.Name, $"{card.SetName} · {card.Rarity}", card.Condition, card.Price,
+                        priceNote: $"per stuk · {card.Stock} op voorraad")
+                }),
+                Text(response.Answer, spacing: "Medium"),
+                Columns(
+                    Column("stretch", new
+                    {
+                        type = "Input.Number",
+                        id = "quantity",
+                        label = "Aantal",
+                        min = 1,
+                        max = Math.Max(1, card.Stock),
+                        value = 1,
+                        isRequired = true,
+                        errorMessage = $"Kies tussen 1 en {card.Stock}."
+                    }),
+                    Column("stretch", new
+                    {
+                        type = "Input.Date",
+                        id = "pickupDate",
+                        label = "Ophaaldatum",
+                        min = today,
+                        value = tomorrow,
+                        isRequired = true,
+                        errorMessage = "Kies een ophaaldatum vanaf vandaag."
+                    })),
                 new
                 {
                     type = "Input.Text",
@@ -51,7 +55,7 @@ namespace HoloAgent.API.AdaptiveCardHolders
                     placeholder = "Bv. graag in een toploader",
                     isMultiline = true
                 }
-            });
+            };
 
             var actions = new List<object>
             {

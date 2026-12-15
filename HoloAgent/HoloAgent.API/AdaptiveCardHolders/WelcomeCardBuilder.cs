@@ -11,13 +11,11 @@ namespace HoloAgent.API.AdaptiveCardHolders
             var body = new List<object?>
             {
                 Image(images.Banner, "HoloHold banner"),
-                Columns(
-                    Column("auto", Image(images.Logo, "HoloHold logo", width: "48px", height: "48px")),
-                    Column("stretch",
-                        Text("Welkom bij HoloHold", size: "Large", weight: "Bolder"),
-                        Text("Gotta reserve 'em all!", subtle: true, spacing: "None"))),
+                Header("Welkom bij HoloHold", "Gotta reserve 'em all!", images.Logo),
                 Text(response.Answer, spacing: "Medium"),
-                Text(response.Question, subtle: true)
+                Text("Zoek kaarten op naam, set of conditie, bekijk prijs en voorraad en reserveer om af te halen in de winkel.",
+                    subtle: true, size: "Small"),
+                Text(response.Question, weight: "Bolder", spacing: "Medium")
             };
 
             var actions = new List<object>

@@ -6,11 +6,12 @@
 .userBubble {
   max-width: 70%;
   padding: 10px 16px;
-  border-radius: 14px 14px 4px 14px;
-  background: var(--hh-blue);
+  border-radius: 18px 18px 4px 18px;
+  background: linear-gradient(135deg, var(--hh-blue-light), var(--hh-blue));
   color: #fff;
   white-space: pre-wrap;
-  box-shadow: 0 4px 14px rgba(59, 76, 202, 0.35);
+  line-height: 1.45;
+  box-shadow: 0 6px 18px rgba(59, 76, 202, 0.35);
 }
 
 .botRow {
@@ -33,19 +34,30 @@
 .botBubble,
 .errorBubble {
   max-width: 75%;
-  padding: 10px 16px;
-  border-radius: 14px 14px 14px 4px;
+  padding: 11px 16px;
+  border-radius: 18px 18px 18px 4px;
   background: var(--hh-surface);
   border: 1px solid var(--hh-border);
   white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 .errorBubble {
   border-color: var(--hh-red);
+  background: rgba(238, 21, 21, 0.08);
   color: #ffb3b3;
 }
 
+/* An Adaptive Card: as wide as a phone screen, so it looks the same as in Teams */
 .card {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
+}
+
+@media (max-width: 600px) {
+  .userBubble,
+  .botBubble,
+  .errorBubble {
+    max-width: 85%;
+  }
 }
