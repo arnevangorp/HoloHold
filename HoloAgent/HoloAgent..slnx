@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="HoloAgent.API/HoloAgent.API.csproj" />
+  <Project Path="HoloHold.Core/HoloHold.Core.csproj" Id="0699c363-9811-47c2-95fa-02eef3919a09" />
 </Solution>
