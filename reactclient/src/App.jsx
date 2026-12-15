@@ -33,7 +33,7 @@ function App() {
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
 
-    const response = await fetch("https://city-strum-renovate.ngrok-free.dev/api/chat", {
+    const response = await fetch("https://localhost:7121/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sessionId, message: input }),
