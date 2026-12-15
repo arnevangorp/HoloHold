@@ -1,6 +1,11 @@
-@HoloAgent.API_HostAddress = http://localhost:5155
+﻿@HoloAgent.API_HostAddress = https://localhost:7121
 
-GET {{HoloAgent.API_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{HoloAgent.API_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "sessionId": "test-session-1",
+  "message": "Do you have a Charizard from 151?"
+}
 
 ###
