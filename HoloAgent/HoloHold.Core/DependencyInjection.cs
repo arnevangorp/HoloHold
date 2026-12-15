@@ -108,7 +108,8 @@ public static class DependencyInjection
               "change"        -> ask what the customer wants to change (date, remark, quantity), then call
                                  UpdateReservationAsync with the pickupCode and answer with the "reservation" JSON.
               "cancel"        -> ask for confirmation, then call CancelReservationAsync with the pickupCode.
-              "sets"          -> call GetSetsAsync and list the sets in the "answer" text.
+              "sets"          -> call GetSetsAsync and answer with the "sets" JSON.
+              "searchSet"     -> call SearchCardsAsync with the chosen "set" and answer with the "cards" JSON.
 
             Response formats (the app turns these into Adaptive Cards):
             - IMPORTANT: after these tools ALWAYS answer with the JSON format below, never with a text or
@@ -118,6 +119,7 @@ public static class DependencyInjection
                 CreateReservationAsync, UpdateReservationAsync,
                 GetReservationAsync with a reservation       -> the "reservation" JSON
                 GetCustomerReservationsAsync                 -> the "reservations" JSON
+                GetSetsAsync                                 -> the "sets" JSON
               Only when the tool returns a text starting with "Error:", use the text JSON (see the end).
             - In the situations below always respond with ONLY that JSON. Do not add any extra text outside
               the JSON and do not put it in a code block.
@@ -215,6 +217,19 @@ public static class DependencyInjection
                 "question": "a follow-up question to keep the conversation going"
             }
 
+            - When showing the sets in stock (GetSetsAsync), respond in this JSON format, with every set
+              the tool returned:
+            {
+                "answer": "the answer to the user's question",
+                "sets": [
+                    {
+                        "setName": "",
+                        "cardCount": 0
+                    }
+                ],
+                "question": "a follow-up question to keep the conversation going"
+            }
+
             - When the customer wants to register, respond in this JSON format:
             {
                 "answer": "the answer to the user's question",
@@ -229,7 +244,7 @@ public static class DependencyInjection
                 "question": "how can I help?"
             }
 
-            - When a search finds no cards, for the list of sets, a cancelled reservation, a question or an
+            - When a search finds no cards, for a cancelled reservation, a question or an
               error: use the text JSON:
             {
                 "answer": "your answer in normal sentences, without markdown",

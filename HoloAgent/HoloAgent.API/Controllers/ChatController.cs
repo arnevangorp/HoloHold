@@ -61,6 +61,10 @@ public class ChatController : ControllerBase
         {
             reply = RegistrationCardBuilder.Build(Deserialize<RegistrationResponse>(json), _images);
         }
+        else if (HasKey(json, "sets"))
+        {
+            reply = SetsCardBuilder.Build(Deserialize<SetsResponse>(json), _images);
+        }
         else if (HasKey(json, "welcome"))
         {
             reply = WelcomeCardBuilder.Build(Deserialize<WelcomeResponse>(json), _images);
