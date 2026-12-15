@@ -12,16 +12,18 @@ namespace HoloHold.Core.Tools
         }
 
         // GET api/customers?email=
-        [Description("Looks up an existing customer by email address. Success is false when no customer has this email.")]
-        public async Task<ToolResult<CustomerModel>> GetCustomerByEmailAsync(
+        [Description("Looks up an existing customer by email address. Returns null when no customer has this email.")]
+        public async Task<CustomerModel?> GetCustomerByEmailAsync(
             [Description("Email address of the customer")] string email)
         {
-            return await SendAsync<CustomerModel>(() => HttpClient.GetAsync($"customers?email={Uri.EscapeDataString(email.Trim())}"));
+            var (customer, _) = await SendAsync<CustomerModel>(() => HttpClient.GetAsync($"customers?email={Uri.EscapeDataString(email.Trim())}"));
+            return customer;
         }
 
         // POST api/customers
-        [Description("Registers a new customer. Ask for first name, last name and email (phone number is optional) before calling this.")]
-        public async Task<ToolResult<CustomerModel>> RegisterCustomerAsync(
+        [Description("Registers a new customer. Ask for first name, last name and email (phone number is optional) before calling this. " +
+                     "Returns the new customer, or a text starting with 'Error:' (e.g. when the email already exists).")]
+        public async Task<object> RegisterCustomerAsync(
             [Description("First name")] string firstName,
             [Description("Last name")] string lastName,
             [Description("Email address")] string email,
@@ -35,15 +37,17 @@ namespace HoloHold.Core.Tools
                 PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber
             };
 
-            return await SendAsync<CustomerModel>(() => HttpClient.PostAsJsonAsync("customers", customer));
+            var (created, error) = await SendAsync<CustomerModel>(() => HttpClient.PostAsJsonAsync("customers", customer));
+            return (object?)created ?? error ?? "Error: unknown";
         }
 
         // GET api/customers/{customerId}/reservations
-        [Description("Gets all reservations of a customer, with their cards, pickup date, pickup code and total price.")]
-        public async Task<ToolResult<List<ReservationModel>>> GetCustomerReservationsAsync(
+        [Description("Gets all reservations of a customer, with their cards, pickup date, pickup code and total price. Give the result in JSON syntax.")]
+        public async Task<List<ReservationModel>> GetCustomerReservationsAsync(
             [Description("Id of the customer")] int customerId)
         {
-            return await SendAsync<List<ReservationModel>>(() => HttpClient.GetAsync($"customers/{customerId}/reservations"));
+            var (reservations, _) = await SendAsync<List<ReservationModel>>(() => HttpClient.GetAsync($"customers/{customerId}/reservations"));
+            return reservations ?? new List<ReservationModel>();
         }
     }
 }

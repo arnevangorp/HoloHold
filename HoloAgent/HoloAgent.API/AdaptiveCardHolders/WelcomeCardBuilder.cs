@@ -6,9 +6,9 @@ namespace HoloAgent.API.AdaptiveCardHolders
     // Card 1: welcome with banner, logo and quick buttons
     public static class WelcomeCardBuilder
     {
-        public static string Build(BotResponse response, Images images)
+        public static string Build(WelcomeResponse response, Images images)
         {
-            var body = new List<object>
+            var body = new List<object?>
             {
                 Image(images.Banner, "HoloHold banner"),
                 Columns(

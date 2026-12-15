@@ -12,8 +12,8 @@ namespace HoloHold.Core.Tools
 
         // GET api/cards/search
         [Description("Searches the Pokémon cards that are in stock in the shop, by name, set and/or condition. " +
-                     "Give at least one of the three. Returns at most 5 cards, best match first.")]
-        public async Task<ToolResult<List<CardSearchResultModel>>> SearchCardsAsync(
+                     "Returns at most 5 cards, best match first. Give the result in JSON syntax.")]
+        public async Task<List<CardSearchResultModel>> SearchCardsAsync(
             [Description("(Part of) the card name in English, e.g. 'Charizard', 'Umbreon VMAX'. Leave empty to search on set or condition only.")] string? name = null,
             [Description("(Part of) the English set name, e.g. 'Evolving Skies', '151'. Leave empty when the user doesn't mention a set.")] string? set = null,
             [Description("Card condition: Mint, NearMint, Excellent, Good, LightPlayed, Played or Poor. Leave empty when the user doesn't mention a condition.")] string? condition = null)
@@ -24,27 +24,28 @@ namespace HoloHold.Core.Tools
             if (!string.IsNullOrWhiteSpace(set)) query.Add($"set={Uri.EscapeDataString(set)}");
             if (!string.IsNullOrWhiteSpace(condition)) query.Add($"condition={Uri.EscapeDataString(condition)}");
 
-            if (query.Count == 0)
-            {
-                return ToolResult<List<CardSearchResultModel>>.Fail("Ask the customer for a card name, set or condition first.");
-            }
+            if (query.Count == 0) return new List<CardSearchResultModel>();
 
-            return await SendAsync<List<CardSearchResultModel>>(() => HttpClient.GetAsync($"cards/search?{string.Join("&", query)}"));
+            var (cards, _) = await SendAsync<List<CardSearchResultModel>>(() => HttpClient.GetAsync($"cards/search?{string.Join("&", query)}"));
+            return cards ?? new List<CardSearchResultModel>();
         }
 
         // GET api/cards/{id}
-        [Description("Gets all details of one card: set, card number, rarity, condition, price, stock and a large image.")]
-        public async Task<ToolResult<CardDetailModel>> GetCardDetailsAsync(
+        [Description("Gets all details of one card: set, card number, rarity, condition, price, stock and a large image. " +
+                     "Returns null when the card doesn't exist. Give the result in JSON syntax.")]
+        public async Task<CardDetailModel?> GetCardDetailsAsync(
             [Description("Id of the card")] int cardId)
         {
-            return await SendAsync<CardDetailModel>(() => HttpClient.GetAsync($"cards/{cardId}"));
+            var (card, _) = await SendAsync<CardDetailModel>(() => HttpClient.GetAsync($"cards/{cardId}"));
+            return card;
         }
 
         // GET api/cards/sets
         [Description("Gets the sets the shop has cards in stock of, with the number of cards per set.")]
-        public async Task<ToolResult<List<SetModel>>> GetSetsAsync()
+        public async Task<List<SetModel>> GetSetsAsync()
         {
-            return await SendAsync<List<SetModel>>(() => HttpClient.GetAsync("cards/sets"));
+            var (sets, _) = await SendAsync<List<SetModel>>(() => HttpClient.GetAsync("cards/sets"));
+            return sets ?? new List<SetModel>();
         }
     }
 }

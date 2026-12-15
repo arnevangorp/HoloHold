@@ -3,28 +3,20 @@ using static HoloAgent.API.AdaptiveCardHolders.CardHelper;
 
 namespace HoloAgent.API.AdaptiveCardHolders
 {
-    // Card 3: all info of one card with a large image
+    // Card 3: all info of one card, same design as the search results but with a larger image
     public static class CardDetailCardBuilder
     {
-        public static string Build(BotResponse response, Images images)
+        public static string Build(CardDetailResponse response, Images images)
         {
             var card = response.Card;
-            if (card == null) return CardHelper.Build(new List<object> { Text(response.Answer) });
+            if (card == null) return CardHelper.Build(new List<object?> { Text(response.Answer) });
 
-            var body = new List<object>
-            {
-                Text(response.Answer),
-                Image(card.ImageUrl ?? images.CardPlaceholder, card.Name, width: "220px", align: "Center"),
-                Text(card.Name, size: "Large", weight: "Bolder", align: "Center"),
-                Text(Price(card.Price), size: "ExtraLarge", weight: "Bolder", color: "Accent", align: "Center", spacing: "None"),
-                Facts(
-                    ("Set", card.SetName),
-                    ("Kaartnummer", card.CardNumber),
-                    ("Zeldzaamheid", card.Rarity),
-                    ("Conditie", Condition(card.Condition)),
-                    ("Voorraad", card.Stock > 0 ? $"{card.Stock} op voorraad" : "Uitverkocht")),
-                Text(response.Question, spacing: "Medium")
-            };
+            var stock = card.Stock > 0 ? $"{card.Stock} op voorraad" : "Uitverkocht";
+
+            var body = new List<object?> { Text(response.Answer) };
+            body.AddRange(CardBlock(card.ImageUrl, images, card.Name, $"{card.SetName} · {card.Rarity}", card.Condition, card.Price, imageWidth: "200px"));
+            body.Add(Text($"Kaart {card.CardNumber} · {stock}", subtle: true, align: "Center", spacing: "Small"));
+            body.Add(Text(response.Question, spacing: "Medium"));
 
             var actions = new List<object>();
             if (card.Stock > 0)
