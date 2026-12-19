@@ -33,6 +33,9 @@ public class ChatController : ControllerBase
         var botreply = await _agentChatService.GetChatResponseAsync(request.SessionId, userInput);
         var json = ExtractJson(botreply);
 
+        // After the "Registreer" button the customer is registered: never show the form again
+        var fromRegisterForm = IsAction(request, "register");
+
         string reply;
         string type = "card";
 
@@ -57,7 +60,7 @@ public class ChatController : ControllerBase
         {
             reply = CardDetailCardBuilder.Build(Deserialize<CardDetailResponse>(json), _images);
         }
-        else if (HasKey(json, "registration"))
+        else if (HasKey(json, "registration") && !fromRegisterForm)
         {
             reply = RegistrationCardBuilder.Build(Deserialize<RegistrationResponse>(json), _images);
         }
@@ -78,6 +81,13 @@ public class ChatController : ControllerBase
 
         return Ok(new ChatResponseDto { Type = type, Reply = reply });
     }
+
+    // True when the message comes from a button or form with this "action" (e.g. "register")
+    private static bool IsAction(ChatRequestDto request, string action) =>
+        request.Data is { ValueKind: JsonValueKind.Object } data
+        && data.TryGetProperty("action", out var value)
+        && value.ValueKind == JsonValueKind.String
+        && value.GetString() == action;
 
     private bool HasKey(string result, string key)
     {

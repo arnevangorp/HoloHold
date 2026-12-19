@@ -103,7 +103,8 @@ public static class DependencyInjection
                                  or the guest name, show the "reservationForm" JSON. Otherwise ask first.
               "reserve"       -> call CreateReservationAsync with pickupDate, remark, customerId or guestName,
                                  and lines [{ cardId, quantity }]. Then answer with the "reservation" JSON.
-              "register"      -> call RegisterCustomerAsync with the fields.
+              "register"      -> call RegisterCustomerAsync with the fields. When it worked, answer with the text JSON
+                                 (e.g. "Je bent geregistreerd!") and NEVER with the "registration" JSON again.
               "myReservations"-> show the reservations (see above).
               "change"        -> ask what the customer wants to change (date, remark, quantity), then call
                                  UpdateReservationAsync with the pickupCode and answer with the "reservation" JSON.
@@ -230,7 +231,8 @@ public static class DependencyInjection
                 "question": "a follow-up question to keep the conversation going"
             }
 
-            - When the customer wants to register, respond in this JSON format:
+            - Only to show the empty registration form (the customer wants to register and has not done it yet),
+              respond in this JSON format:
             {
                 "answer": "the answer to the user's question",
                 "registration": true,
